@@ -20,6 +20,7 @@
 package io.bootique.config.jackson.parser;
 
 import io.bootique.jackson.JacksonService;
+import io.bootique.resource.ResourceFactory;
 import org.junit.jupiter.api.Test;
 
 import java.net.MalformedURLException;
