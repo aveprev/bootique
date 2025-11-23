@@ -33,7 +33,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * A value object representing a resource URL. Supports 3 common resource
+ * A value object representing a resource URL. Supports 4 common resource
  * representations:
  * <p>
  * <ul>
@@ -43,12 +43,16 @@ import java.util.Objects;
  * resources on classpath in a portable manner. E.g. the same URL would identify
  * the resource regardless of whether it is packaged in a jar or resides in a
  * source folder in an IDE.</li>
+ * <li>resource as URL with "stdin:" protocol that allows reading configuration
+ * from standard input with Selector-based timeout support. Requires format specification
+ * (e.g., "stdin:json" or "stdin:yaml"). Input must be piped; interactive stdin is not supported.</li>
  * <li>resource as absolute or relative file path.</li>
  * </ul>
  */
 public class ResourceFactory {
 
     protected static final String CLASSPATH_URL_PREFIX = "classpath:";
+    protected static final String STDIN_URL_PREFIX = "stdin:";
 
     protected String resourceId;
 
@@ -62,6 +66,8 @@ public class ResourceFactory {
      * resources on classpath in a portable manner. E.g. the same URL would
      * identify the resource regardless of whether it is packaged in a jar or
      * resides in a source folder in an IDE.</li>
+     * <li>resource as URL with "stdin:" protocol that allows reading configuration
+     * from standard input with Selector-based timeout (e.g., "stdin:json" or "stdin:yaml").</li>
      * <li>resource as absolute or relative file path.</li>
      * </ul>
      *
@@ -131,7 +137,16 @@ public class ResourceFactory {
 
     protected URL resolveUrl(String resourceId) {
 
-        // resourceId can be either a file path or a URL or a classpath: URL
+        // resourceId can be either a file path or a URL or a classpath: URL or a stdin: URL
+        if (resourceId.startsWith(STDIN_URL_PREFIX)) {
+            try {
+                URI uri = URI.create(resourceId);
+                return URL.of(uri, new StdinURLStreamHandler());
+            } catch (IOException e) {
+                throw new BootiqueException(1, "Invalid stdin resource URL: " + resourceId, e);
+            }
+        }
+
         if (resourceId.startsWith(CLASSPATH_URL_PREFIX)) {
 
             String path = resolveAsClasspath(resourceId);
