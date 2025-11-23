@@ -1,0 +1,8 @@
+{
+  "log": {
+    "level": "info"
+  },
+  "test": {
+    "value": "from-stdin"
+  }
+}
