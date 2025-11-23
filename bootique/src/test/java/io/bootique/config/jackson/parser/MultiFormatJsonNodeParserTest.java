@@ -20,6 +20,7 @@
 package io.bootique.config.jackson.parser;
 
 import io.bootique.jackson.JacksonService;
+import io.bootique.resource.ResourceFactory;
 import org.junit.jupiter.api.Test;
 
 import java.net.MalformedURLException;
@@ -54,5 +55,22 @@ public class MultiFormatJsonNodeParserTest {
         assertSame(yamlParser, parser.parserForUrl(new URL("http://example.org/test"), "application/x-yaml"));
 
         assertNull(parser.parserForUrl(new URL("http://example.org/test"), ""));
+    }
+
+    @Test
+    public void parserForUrl_Stdin() {
+        MultiFormatJsonNodeParser parser = new MultiFormatJsonNodeParser(createParsersSet());
+
+        // Test stdin:json URL
+        URL stdinJsonUrl = new ResourceFactory("stdin:json").getUrl();
+        assertSame(jsonParser, parser.parserForUrl(stdinJsonUrl, "application/json"));
+
+        // Test stdin:yaml URL
+        URL stdinYamlUrl = new ResourceFactory("stdin:yaml").getUrl();
+        assertSame(yamlParser, parser.parserForUrl(stdinYamlUrl, "application/x-yaml"));
+
+        // Test stdin:yml URL
+        URL stdinYmlUrl = new ResourceFactory("stdin:yml").getUrl();
+        assertSame(yamlParser, parser.parserForUrl(stdinYmlUrl, "application/x-yaml"));
     }
 }
